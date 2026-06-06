@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>26'TAPEI · A WAY BACK JOURNEY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================
+   DESIGN TOKENS
+========================================= */
+:root {
+  /* 背景與卡片顏色 (Background & Surface) */
+  --bg:          #FDFBF7; /* 奶白色 Milky White */
+  --surface:     #FFFFFF; /* 純白卡片 Pure White for cards */
+  --surface-2:   #F5F2EB;
+  --surface-3:   #EBE6DD;
+  --border:      rgba(0,0,0,0.06);
+  --border-hi:   rgba(0,0,0,0.15);
+
+  /* 文字顏色 (Text Colors) */
+  --ink:         #2C2A29; /* 深灰色主文字 Dark grey text */
+  --ink-2:       #6B6661; /* 次要文字 Secondary text */
+  --ink-3:       #96908A; /* 輔助文字 Tertiary text */
+
+  /* 點綴色保持不變，或稍微加深以適應淺色底 (Accent colors) */
+  --red:    #c94b3a;
+  --red-lo: rgba(201,75,58,0.1);
+  --gold:   #c8985a;
+  --gold-lo:rgba(200,152,90,0.1);
+  --jade:   #3d8f72;
+  --jade-lo:rgba(61,143,114,0.1);
+
+  /* 字體與動畫 (Fonts & Animations) */
+  --ff-display: 'Cormorant Garamond', Georgia, serif;
+  --ff-body:    'DM Sans', sans-serif;
+  --ff-mono:    'Space Mono', monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out:   cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* =========================================
+   RESET & BASE
+========================================= */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--ff-body);
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.7;
+  overflow-x:hidden;
+  min-height:100vh;
+}
+
+/* Grain overlay */
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  pointer-events:none;
+  z-index:999;
+  opacity:.5;
+}
+
+/* Scroll progress bar */
+#progress-bar{
+  position:fixed;top:0;left:0;
+  height:2px;width:0%;
+  background:linear-gradient(90deg,var(--red),var(--gold));
+  z-index:1000;
+  transition:width .1s linear;
+}
+
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border-hi);border-radius:2px}
+
+/* =========================================
+   LAYOUT
+========================================= */
+.wrap{
+  max-width:740px;
+  margin:0 auto;
+  padding:0 24px 100px;
+}
+
+/* =========================================
+   HERO
+========================================= */
+.hero{
+  position:relative;
+  padding:72px 0 52px;
+  overflow:hidden;
+}
+
+.hero-aura{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 85% 10%, rgba(201,75,58,.13) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 70% at 5% 90%,  rgba(61,143,114,.08) 0%, transparent 55%);
+  pointer-events:none;
+}
+
+.hero-line{
+  position:absolute;
+  top:0;left:0;right:0;
+  height:1px;
+  background:linear-gradient(90deg, transparent, var(--red) 30%, var(--gold) 70%, transparent);
+  opacity:.4;
+  animation:line-in 1.2s var(--ease-out-expo) .1s both;
+}
+
+.hero-eyebrow{
+  font-family:var(--ff-mono);
+  font-size:10px;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--red);
+  margin-bottom:22px;
+  opacity:0;
+  animation:rise .8s var(--ease-out-expo) .25s both;
+}
+
+.hero-title{
+  font-family:var(--ff-display);
+  font-size:clamp(56px,13vw,100px);
+  font-weight:300;
+  line-height:1.0;
+  color:var(--ink);
+  opacity:0;
+  animation:rise .9s var(--ease-out-expo) .4s both;
+}
+.hero-title em{
+  font-style:italic;
+  color:var(--gold);
+  display:block;
+}
+
+.hero-rule{
+  width:56px;height:1px;
+  background:linear-gradient(90deg,var(--red),transparent);
+  margin:28px 0;
+  opacity:0;
+  animation:rise .9s var(--ease-out-expo) .55s both;
+}
+
+.hero-meta{
+  display:flex;flex-wrap:wrap;gap:6px 22px;
+  font-size:13px;
+  font-weight:300;
+  color:var(--ink-2);
+  letter-spacing:.04em;
+  opacity:0;
+  animation:rise .9s var(--ease-out-expo) .65s both;
+}
+.hero-meta span{
+  display:flex;align-items:center;gap:6px;
+}
+.hero-meta span::before{
+  content:'';
+  display:inline-block;
+  width:4px;height:4px;
+  border-radius:50%;
+  background:var(--red);
+  flex-shrink:0;
+}
+
+/* Quick actions */
+.quick-actions{
+  display:flex;flex-wrap:wrap;gap:9px;
+  margin:36px 0 48px;
+  opacity:0;
+  animation:rise .9s var(--ease-out-expo) .8s both;
+}
+.qa-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:9px 18px;
+  border:1px solid var(--border);
+  border-radius:3px;
+  font-family:var(--ff-mono);
+  font-size:11px;
+  letter-spacing:.06em;
+  color:var(--ink-2);
+  text-decoration:none;
+  background:var(--surface);
+  transition:border-color .25s, color .25s, background .25s;
+  white-space:nowrap;
+}
+.qa-btn:hover{
+  border-color:var(--red);
+  color:var(--ink);
+  background:rgba(201,75,58,.07);
+}
+.qa-btn.featured{
+  background:var(--red);
+  border-color:var(--red);
+  color:#fff;
+}
+.qa-btn.featured:hover{
+  background:#b83f2f;
+  border-color:#b83f2f;
+}
+
+/* =========================================
+   SECTION HEADING
+========================================= */
+.sect-head{
+  display:flex;align-items:center;gap:16px;
+  margin:0 0 24px;
+}
+.sect-head h2{
+  font-family:var(--ff-display);
+  font-size:28px;
+  font-weight:400;
+  white-space:nowrap;
+}
+.sect-head::after{
+  content:'';flex:1;
+  height:1px;
+  background:var(--border);
+}
+
+/* =========================================
+   CARDS
+========================================= */
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:5px;
+  padding:28px;
+  position:relative;
+  overflow:hidden;
+  transition:border-color .3s;
+  margin-bottom:16px;
+}
+.card::before{
+  content:'';
+  position:absolute;top:0;left:0;right:0;
+  height:2px;
+  background:linear-gradient(90deg, var(--red), var(--gold) 60%, transparent);
+}
+.card:hover{border-color:var(--border-hi);}
+
+.card h3{
+  font-family:var(--ff-display);
+  font-size:22px;
+  font-weight:400;
+  color:var(--ink);
+  margin-bottom:18px;
+  display:flex;align-items:center;gap:10px;
+}
+
+/* Budget list */
+.budget-list{
+  list-style:none;
+  font-size:13.5px;
+}
+.budget-list li{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:8px 0;
+  border-bottom:1px solid var(--border);
+  color:var(--ink-2);
+}
+.budget-list li:last-child{border-bottom:none;}
+.budget-list li strong{
+  color:var(--ink);
+  min-width:60px;
+  flex-shrink:0;
+}
+.sub-items{
+  list-style:none;
+  margin-top:4px;
+}
+.sub-items li{
+  font-size:12px;
+  color:var(--ink-3);
+  padding:2px 0 !important;
+  border:none !important;
+  display:flex !important;
+  gap:6px !important;
+}
+.sub-items li::before{
+  content:'·';
+  color:var(--red);
+}
+
+/* Card links */
+.card-links{
+  display:flex;flex-wrap:wrap;gap:8px;
+  margin-top:18px;
+}
+.card-links a{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 13px;
+  border:1px solid var(--border);
+  border-radius:3px;
+  font-family:var(--ff-mono);
+  font-size:11px;
+  letter-spacing:.04em;
+  color:var(--ink-2);
+  text-decoration:none;
+  transition:border-color .2s, color .2s;
+}
+.card-links a:hover{
+  border-color:var(--gold);
+  color:var(--gold);
+}
+
+/* =========================================
+   CHECKLIST / TODO
+========================================= */
+.todo-block{margin-top:22px;}
+.todo-block+.todo-block{
+  border-top:1px solid var(--border);
+  padding-top:22px;
+}
+
+.todo-label{
+  display:block;
+  font-family:var(--ff-mono);
+  font-size:9.5px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--red);
+  margin-bottom:12px;
+}
+
+.todo-list{
+  list-style:none;
+  margin:0 0 12px;
+}
+.todo-item{
+  display:flex;align-items:center;gap:11px;
+  padding:7px 0;
+  border-bottom:1px solid var(--border);
+  cursor:pointer;
+  transition:opacity .15s;
+}
+.todo-item:last-child{border-bottom:none;}
+.todo-item:hover{opacity:.8;}
+.todo-item.done span{
+  text-decoration:line-through;
+  color:var(--ink-3);
+}
+
+.todo-cb{
+  appearance:none;-webkit-appearance:none;
+  width:15px;height:15px;
+  border:1px solid var(--border-hi);
+  border-radius:2px;
+  cursor:pointer;
+  flex-shrink:0;
+  position:relative;
+  transition:background .2s, border-color .2s;
+}
+.todo-cb:checked{
+  background:var(--jade);
+  border-color:var(--jade);
+}
+.todo-cb:checked::after{
+  content:'✓';
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  color:#fff;
+  font-size:9px;
+  line-height:1;
+}
+
+.todo-item span{
+  flex:1;
+  font-size:13px;
+  color:var(--ink-2);
+  line-height:1.4;
+}
+.del-btn{
+  background:none;border:none;
+  color:var(--ink-3);
+  cursor:pointer;
+  font-size:15px;
+  padding:0 4px;
+  line-height:1;
+  transition:color .15s;
+}
+.del-btn:hover{color:var(--red);}
+
+.todo-add{
+  display:flex;gap:8px;
+  margin-top:4px;
+}
+.todo-add input{
+  flex:1;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  border-radius:3px;
+  padding:8px 12px;
+  font-family:var(--ff-body);
+  font-size:12.5px;
+  color:var(--ink);
+  outline:none;
+  transition:border-color .2s;
+}
+.todo-add input:focus{border-color:rgba(201,75,58,.35);}
+.todo-add input::placeholder{color:var(--ink-3);}
+.todo-add button{
+  background:none;
+  border:1px solid var(--border-hi);
+  border-radius:3px;
+  padding:8px 14px;
+  font-family:var(--ff-mono);
+  font-size:10px;
+  letter-spacing:.06em;
+  color:var(--ink-2);
+  cursor:pointer;
+  white-space:nowrap;
+  transition:border-color .2s, color .2s, background .2s;
+}
+.todo-add button:hover{
+  border-color:var(--red);
+  color:var(--ink);
+  background:rgba(201,75,58,.07);
+}
+
+/* =========================================
+   DAY POCKETS (ACCORDION)
+========================================= */
+.days-wrap{margin-top:12px;}
+.day-pocket{
+  border:1px solid var(--border);
+  border-radius:5px;
+  overflow:hidden;
+  margin-bottom:10px;
+  transition:border-color .3s;
+}
+.day-pocket:hover{border-color:var(--border-hi);}
+.day-pocket.open{border-color:rgba(201,75,58,.22);}
+
+/* Header */
+.ph{
+  display:flex;align-items:center;
+  padding:17px 22px;
+  cursor:pointer;
+  background:var(--surface);
+  user-select:none;
+  transition:background .2s;
+  gap:0;
+}
+.ph:hover,.day-pocket.open .ph{background:var(--surface-2);}
+
+.ph-num{
+  font-family:var(--ff-mono);
+  font-size:9.5px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--red);
+  min-width:56px;
+  flex-shrink:0;
+}
+.ph-title{
+  font-family:var(--ff-display);
+  font-size:19px;
+  font-weight:400;
+  color:var(--ink);
+  flex:1;
+  padding:0 14px;
+}
+.ph-badge{
+  font-family:var(--ff-mono);
+  font-size:9.5px;
+  letter-spacing:.06em;
+  padding:3px 10px;
+  border-radius:2px;
+  margin-right:14px;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+.badge-easy{background:var(--jade-lo); color:var(--jade); border:1px solid rgba(61,143,114,.2);}
+.badge-mid {background:var(--gold-lo); color:var(--gold); border:1px solid rgba(200,152,90,.2);}
+.badge-hard{background:var(--red-lo);  color:var(--red);  border:1px solid rgba(201,75,58,.2);}
+
+.ph-chevron{
+  flex-shrink:0;
+  color:var(--ink-3);
+  transition:transform .4s var(--ease-in-out), color .2s;
+}
+.day-pocket.open .ph-chevron{
+  transform:rotate(180deg);
+  color:var(--red);
+}
+
+/* Body */
+.pc{
+  display:grid;
+  grid-template-rows:0fr;
+  transition:grid-template-rows .42s var(--ease-in-out);
+}
+.day-pocket.open .pc{grid-template-rows:1fr;}
+.pi{overflow:hidden;}
+
+/* =========================================
+   TIMELINE
+========================================= */
+.timeline{
+  padding:22px 22px 22px 22px;
+  border-top:1px solid var(--border);
+}
+
+.tl-sect{
+  font-family:var(--ff-mono);
+  font-size:9px;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--gold);
+  display:flex;align-items:center;gap:14px;
+  margin:20px 0 4px;
+}
+.tl-sect:first-child{margin-top:0;}
+.tl-sect::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* Track wrapper gives the continuous vertical line */
+.tl-track{
+  padding-left:72px;   /* room for time labels */
+  border-left:1px solid var(--border);
+  margin-left:60px;
+  position:relative;
+}
+
+/* each row */
+.tr{
+  position:relative;
+  padding:11px 0 11px 18px;
+  border-bottom:1px solid var(--border);
+}
+.tr:last-child{border-bottom:none;}
+
+/* Time label, absolutely placed to the left */
+.tr-time{
+  position:absolute;
+  right:calc(100% + 14px);
+  top:13px;
+  font-family:var(--ff-mono);
+  font-size:10px;
+  color:var(--ink-3);
+  line-height:1.35;
+  text-align:right;
+  width:56px;
+}
+
+/* Dot marker on the border line */
+.tr::before{
+  content:'';
+  position:absolute;
+  left:-5px; top:16px;
+  width:9px;height:9px;
+  border-radius:50%;
+  background:var(--surface-2);
+  border:1px solid var(--border-hi);
+  z-index:1;
+}
+.tr.dot-red::before  {background:rgba(201,75,58,.2); border-color:var(--red);}
+.tr.dot-jade::before {background:rgba(61,143,114,.2); border-color:var(--jade);}
+.tr.dot-gold::before {background:rgba(200,152,90,.2); border-color:var(--gold);}
+
+.tr-title{
+  font-weight:500;
+  font-size:14px;
+  color:var(--ink);
+  line-height:1.4;
+}
+.tr-note{
+  font-size:12.5px;
+  color:var(--ink-3);
+  margin-top:2px;
+  line-height:1.5;
+}
+
+/* Tags */
+.tag-alert{
+  display:inline-block;
+  font-family:var(--ff-mono);
+  font-size:9.5px;
+  letter-spacing:.05em;
+  color:var(--red);
+  background:rgba(201,75,58,.1);
+  border:1px solid rgba(201,75,58,.2);
+  padding:2px 8px;
+  border-radius:2px;
+  margin-top:5px;
+}
+.tag-status{
+  display:inline-block;
+  font-family:var(--ff-mono);
+  font-size:9.5px;
+  letter-spacing:.03em;
+  color:var(--ink-3);
+  background:var(--surface-3);
+  border:1px solid var(--border);
+  padding:2px 8px;
+  border-radius:2px;
+  margin-top:5px;
+  margin-left:4px;
+}
+.tag-gold{
+  color:var(--gold) !important;
+  background:rgba(200,152,90,.1) !important;
+  border-color:rgba(200,152,90,.2) !important;
+}
+
+/* Pro tip */
+.tip{
+  display:flex;gap:8px;
+  margin-top:9px;
+  padding:8px 12px;
+  background:rgba(61,143,114,.07);
+  border-left:2px solid var(--jade);
+  border-radius:0 3px 3px 0;
+  font-size:12.5px;
+  color:#5aad8e;
+  line-height:1.5;
+}
+.tip::before{
+  content:'↗';
+  flex-shrink:0;
+  font-size:11px;
+  margin-top:1px;
+}
+
+/* =========================================
+   SCROLL REVEAL
+========================================= */
+.reveal{
+  opacity:0;
+  transform:translateY(18px);
+  transition:opacity .6s var(--ease-out-expo), transform .6s var(--ease-out-expo);
+}
+.reveal.vis{opacity:1;transform:none;}
+.reveal.d1{transition-delay:.08s;}
+.reveal.d2{transition-delay:.16s;}
+.reveal.d3{transition-delay:.24s;}
+
+/* =========================================
+   KEYFRAMES
+========================================= */
+@keyframes rise{
+  from{opacity:0;transform:translateY(18px);}
+  to  {opacity:1;transform:none;}
+}
+@keyframes line-in{
+  from{opacity:0;transform:scaleX(0);transform-origin:left;}
+  to  {opacity:.4;transform:scaleX(1);}
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+.foot{
+  text-align:center;
+  font-family:var(--ff-mono);
+  font-size:10.5px;
+  letter-spacing:.1em;
+  color:var(--ink-3);
+  padding:48px 0 20px;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+@media(max-width:520px){
+  .wrap{padding:0 16px 80px;}
+  .hero-title{font-size:52px;}
+  .ph{padding:14px 16px;}
+  .ph-title{font-size:16px;}
+  .ph-badge{display:none;}
+  .timeline{padding:18px 14px;}
+  .tl-track{margin-left:44px;padding-left:0;}
+  .tr-time{font-size:9px;width:40px;right:calc(100% + 10px);}
+  .tr{padding-left:14px;}
+}
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<div class="wrap">
+
+<!-- ================================
+     HERO
+================================= -->
+<header class="hero">
+  <div class="hero-aura"></div>
+  <div class="hero-line"></div>
+  <p class="hero-eyebrow">✈ Family Trip · July 2026 · UO / HB</p>
+  <h1 class="hero-title">台北<em>THE FINDINGS</em></h1>
+  <div class="hero-rule"></div>
+  <div class="hero-meta">
+    <span>3 人同行</span>
+    <span>7 天 6 夜</span>
+    <span>深度美食與古蹟</span>
+  </div>
+</header>
+
+<!-- Quick actions -->
+<div class="quick-actions">
+  <a href="https://www.notion.so" target="_blank" class="qa-btn featured">📓 Notion 完整行程表</a>
+  <a href="https://maps.app.goo.gl/uJqbZYZQ9paj6Edz7?g_st=i" target="_blank" class="qa-btn">📍 行程地圖</a>
+  <a href="https://maps.app.goo.gl/6gRdMgb1qUNxuG8c8?g_st=i" target="_blank" class="qa-btn">🍜 美食地圖</a>
+</div>
+<div class="sect-head reveal"><h2>#VLOG</h2></div>
+
+<div class="card reveal d1">
+  <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 5px; border: 1px solid var(--border);">
+    <iframe style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" 
+            src="https://www.youtube.com/embed/ceIMLevU_KQ?si=DLbJQeEDEeuW2j77" 
+            title="YouTube video player" 
+            frameborder="0" 
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+            referrerpolicy="strict-origin-when-cross-origin" 
+            allowfullscreen>
+    </iframe>
+  </div>
+</div>
+
+
+
+<!-- ================================
+     BUDGET & CHECKLISTS
+================================= -->
+<div class="sect-head reveal"><h2>預備資料</h2></div>
+
+<!-- Budget card -->
+<div class="card reveal d1">
+  <h3>預算與住宿配置</h3>
+  <ul class="budget-list">
+    <li>
+      <strong>✈️ 機票</strong>
+      <span>**** HKD（ALL）</span>
+    </li>
+    <li>
+      <strong>🏨 住宿</strong>
+      <span>
+        **** HKD
+        <ul class="sub-items">
+          <li>DAY 1–2 · Ximending</li>
+          <li>DAY 2–6 · Ximending 2</li>
+          <li>DAY 6–7 · Banqiao</li>
+        </ul>
+      </span>
+    </li>
+  </ul>
+  <div class="card-links">
+    <a href="https://maps.app.goo.gl/uJqbZYZQ9paj6Edz7?g_st=i" target="_blank">📍 行程地圖</a>
+    <a href="https://maps.app.goo.gl/6gRdMgb1qUNxuG8c8?g_st=i" target="_blank">🍜 美食地圖</a>
+  </div>
+</div>
+
+<!-- Checklist card -->
+<div class="card reveal d2">
+  <h3>清單管理</h3>
+
+  <div class="todo-block">
+    <span class="todo-label">提前預備清單</span>
+    <ul class="todo-list" id="prepList"></ul>
+    <div class="todo-add">
+      <input type="text" id="prepInput" placeholder="新增預備項目…">
+      <button onclick="add('prepList','prepInput',prepData,'taipeiPrep')">+ 新增</button>
+    </div>
+  </div>
+
+  <div class="todo-block">
+    <span class="todo-label">悠遊卡選擇 · NT$150</span>
+    <ul class="todo-list" id="easycardList"></ul>
+    <div class="todo-add">
+      <input type="text" id="easycardInput" placeholder="新增款式…">
+      <button onclick="add('easycardList','easycardInput',easycardData,'taipeiEasycard')">+ 新增</button>
+    </div>
+  </div>
+
+  <div class="todo-block">
+    <span class="todo-label">必食美食收集</span>
+    <ul class="todo-list" id="foodList"></ul>
+    <div class="todo-add">
+      <input type="text" id="foodInput" placeholder="新增想吃的美食…">
+      <button onclick="add('foodList','foodInput',foodData,'taipeiFood')">+ 新增</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ================================
+     DAY POCKETS
+================================= -->
+<div class="sect-head reveal" style="margin-top:48px;"><h2>行程詳覽</h2></div>
+
+<div class="days-wrap">
+
+  <!-- ========== DAY 1 ========== -->
+  <div class="day-pocket reveal">
+    <div class="ph">
+      <span class="ph-num">DAY 01</span>
+      <span class="ph-title">抵達台北 · 博物館</span>
+      <span class="ph-badge badge-easy">Easy</span>
+      <svg class="ph-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 6L8 11L13 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </div>
+    <div class="pc"><div class="pi"><div class="timeline">
+
+      <div class="tl-sect">HKG 香港出發</div>
+      <div class="tl-track">
+        <div class="tr"><span class="tr-time">03:45</span><div class="tr-title">Wake Up · 早餐 · Final Check</div></div>
+        <div class="tr"><span class="tr-time">05:10</span><div class="tr-title">A43 聯和墟總站出發</div></div>
+        <div class="tr"><span class="tr-time">06:30</span><div class="tr-title">抵達 HKG Terminal 1</div></div>
+        <div class="tr"><span class="tr-time">06:50</span><div class="tr-title">票務 · 安檢 · 離港退稅 (Travelux)</div><div class="tr-note">預計 40 分鐘總處理</div></div>
+        <div class="tr"><span class="tr-time">07:30</span><div class="tr-title">空中走廊 Skybridge</div><div class="tr-note">可能需要第二次早餐</div></div>
+        <div class="tr"><span class="tr-time">07:50</span><div class="tr-title">乘搭列車至中場客運廊</div></div>
+        <div class="tr dot-red"><span class="tr-time">08:50</span><div class="tr-title">HB702 Take off ✈</div></div>
+      </div>
+
+      <div class="tl-sect">TW 台灣抵達</div>
+      <div class="tl-track">
+        <div class="tr dot-jade"><span class="tr-time">11:00</span><div class="tr-title">Landing TPE 🛬</div></div>
+        <div class="tr"><span class="tr-time">11:20</span>
+          <div class="tr-title">落機入境</div>
+          <div><span class="tag-alert">⚠ 記得抽福氣！</span><span class="tag-status">暫時已結束</span></div>
+          <div class="tip">購買兩份悠遊卡並最少增值 $500。<strong>HopeGoo 平台買平 $5！</strong></div>
+        </div>
+        <div class="tr"><span class="tr-time">12:40–13:10</span><div class="tr-title">前往台北車站</div><div class="tr-note">捷運 $150 / 1961 客運 $110（13:25 發車）。最遲 13:50 抵達。</div></div>
+        <div class="tr"><span class="tr-time">13:30</span><div class="tr-title">抵達富宏牛肉麵</div><div class="tr-note">午餐（45m）</div></div>
+        <div class="tr"><span class="tr-time">14:35</span><div class="tr-title">抵達成都 111 商旅</div><div class="tr-note">放置行李</div></div>
+        <div class="tr"><span class="tr-time">14:50</span>
+          <div class="tr-title">國立博物館</div>
+          <div class="tr-note">票價：成人 $30 / 學生 $15 / 長者免費</div>
+          <div class="tip">若果時間不足，改去華山 1914 文創園區。</div>
+        </div>
+        <div class="tr"><span class="tr-time">17:30</span><div class="tr-title">Check-in</div><div class="tr-note">務必休息 1–2 小時</div></div>
+        <div class="tr"><span class="tr-time">19:00–21:30</span><div class="tr-title">西門町商圈</div></div>
+        <div class="tr"><span class="tr-time">22:00</span><div class="tr-title">返回酒店休息</div></div>
+      </div>
+
+    </div></div></div>
+  </div><!-- /DAY 1 -->
+
+
+  <!-- ========== DAY 2 ========== -->
+  <div class="day-pocket reveal d1">
+    <div class="ph">
+      <span class="ph-num">DAY 02</span>
+      <span class="ph-title">古蹟巡禮與雙夜市</span>
+      <span class="ph-badge badge-mid">Mid</span>
+      <svg class="ph-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 6L8 11L13 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </div>
+    <div class="pc"><div class="pi"><div class="timeline">
+      <div class="tl-track">
+        <div class="tr"><span class="tr-time">09:00–09:35</span><div class="tr-title">「麥而美」早餐</div><div class="tr-note">酒店樓下 · Preferred</div></div>
+        <div class="tr"><span class="tr-time">09:40–10:00</span><div class="tr-title">783 公車 → 開封街民宿</div></div>
+        <div class="tr"><span class="tr-time">10:20–10:30</span><div class="tr-title">存放行李</div></div>
+        <div class="tr"><span class="tr-time">10:35–10:55</span><div class="tr-title">步行至總統府</div><div class="tr-note">或可分開行以節省時間</div></div>
+        <div class="tr"><span class="tr-time">11:00–12:00</span><div class="tr-title">總統府</div><div><span class="tag-alert">⚠ 記得帶護照</span></div></div>
+        <div class="tr"><span class="tr-time">12:20–13:20</span>
+          <div class="tr-title">南門市場（MRT）· 合歡刀削麵</div>
+          <div class="tip">盡量 13:30 前抵達避開人潮峰值，記得分工找座位。</div>
+        </div>
+        <div class="tr"><span class="tr-time">13:30–14:30</span><div class="tr-title">中正紀念堂</div><div class="tr-note">14:00 有衛兵換崗</div></div>
+        <div class="tr"><span class="tr-time">14:40–14:50</span><div class="tr-title">東門市場</div><div class="tr-note">經過或短暫逗留</div></div>
+        <div class="tr"><span class="tr-time">15:00–16:30</span><div class="tr-title">永康街散步</div></div>
+        <div class="tr"><span class="tr-time">16:50–18:00</span><div class="tr-title">師大夜市</div><div class="tr-note">💡 盡量留肚！</div></div>
+        <div class="tr"><span class="tr-time">18:30–20:00</span><div class="tr-title">南機場夜市</div><div class="tr-note">逗留約 1.5 小時後返回酒店休息。</div></div>
+      </div>
+    </div></div></div>
+  </div><!-- /DAY 2 -->
+
+
+  <!-- ========== DAY 3 ========== -->
+  <div class="day-pocket reveal d2">
+    <div class="ph">
+      <span class="ph-num">DAY 03</span>
+      <span class="ph-title">平溪線 · 九份山城</span>
+      <span class="ph-badge badge-hard">Hard · 多樓梯</span>
+      <svg class="ph-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 6L8 11L13 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </div>
+    <div class="pc"><div class="pi"><div class="timeline">
+      <div class="tl-track">
+        <div class="tr"><span class="tr-time">09:30</span><div class="tr-title">抵達台北車站 B1 層</div></div>
+        <div class="tr"><span class="tr-time">09:40–10:00</span><div class="tr-title">台鐵便當本舖</div><div class="tr-note">購買 3 份「經典排骨便當」$80–$100</div></div>
+        <div class="tr"><span class="tr-time">10:05–10:45</span><div class="tr-title">台鐵（往花蓮快速）→ 瑞芳站</div></div>
+        <div class="tr"><span class="tr-time">10:55–11:25</span><div class="tr-title">抵達十分</div></div>
+        <div class="tr"><span class="tr-time">12:00–13:30</span><div class="tr-title">十分老街 · 放天燈 🏮</div></div>
+        <div class="tr"><span class="tr-time">13:30–14:15</span><div class="tr-title">步行前往十分瀑布</div></div>
+        <div class="tr"><span class="tr-time">14:30–15:10</span><div class="tr-title">乘搭小火車返回瑞芳站</div></div>
+        <div class="tr"><span class="tr-time">15:15–16:00</span><div class="tr-title">瑞芳美食廣場</div><div class="tr-note">下午茶推薦：豐味肉羹 · 龍鳳腿</div></div>
+        <div class="tr"><span class="tr-time">16:10–16:30</span><div class="tr-title">瑞芳站前搭公車 → 九份老街</div></div>
+        <div class="tr"><span class="tr-time">16:30–18:30</span><div class="tr-title">九份老街</div><div class="tr-note">散步 · 睇日落 · 亮燈</div></div>
+        <div class="tr"><span class="tr-time">18:30–19:00</span><div class="tr-title">搭公車返回瑞芳站</div></div>
+        <div class="tr"><span class="tr-time">19:10–19:45</span><div class="tr-title">台鐵 → 松山車站</div></div>
+        <div class="tr"><span class="tr-time">20:00–21:30</span><div class="tr-title">饒河街觀光夜市</div><div class="tr-note">必食：入口胡椒餅 · 藥燉排骨</div></div>
+        <div class="tr"><span class="tr-time">21:30</span><div class="tr-title">捷運松山站（綠線）→ 返回酒店</div></div>
+      </div>
+    </div></div></div>
+  </div><!-- /DAY 3 -->
+
+
+  <!-- ========== DAY 4 ========== -->
+  <div class="day-pocket reveal">
+    <div class="ph">
+      <span class="ph-num">DAY 04</span>
+      <span class="ph-title">文創與大稻埕夕陽</span>
+      <span class="ph-badge badge-mid">Mid</span>
+      <svg class="ph-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 6L8 11L13 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </div>
+    <div class="pc"><div class="pi"><div class="timeline">
+
+      <div class="tl-sect">中正區 · 科技文創</div>
+      <div class="tl-track">
+        <div class="tr" style="padding-bottom:0;">
+          <div class="tip" style="margin:0 0 4px;">視乎當日起床狀態，早餐可考慮去排 <strong>阜杭豆漿</strong>。</div>
+        </div>
+        <div class="tr"><span class="tr-time">10:00–11:20</span><div class="tr-title">華山 1914</div></div>
+        <div class="tr"><span class="tr-time">11:25–12:00</span><div class="tr-title">三創生活園區</div></div>
+        <div class="tr"><span class="tr-time">12:00–12:50</span><div class="tr-title">午餐：三創 B2</div></div>
+      </div>
+
+      <div class="tl-sect">信義/松山區 · 地標</div>
+      <div class="tl-track">
+        <div class="tr"><span class="tr-time">13:10–13:35</span>
+          <div class="tr-title">國父紀念館</div>
+          <div><span class="tag-alert">⚠ 內部整修中！</span></div>
+          <div class="tr-note">捷運：忠孝新生 → 國父紀念館站（20m）。戶外看 14:00 衛兵交接。</div>
+        </div>
+        <div class="tr"><span class="tr-time">13:40–15:30</span>
+          <div class="tr-title">松山文創園區 · 誠品生活松菸</div>
+          <div class="tr-note">必須安排固定坐位休息點（如 B1 美食區或 2 樓茶館），讓父母回電。</div>
+        </div>
+      </div>
+
+      <div class="tl-sect">大同區 · 懷舊夕陽與夜市</div>
+      <div class="tl-track">
+        <div class="tr"><span class="tr-time">16:10–19:30</span>
+          <div class="tr-title">赤峰街 · 迪化街 · 永樂市場 · 大稻埕</div>
+          <div class="tr-note">重點：迪化街店鋪 18:30–19:00 關門，先逛老街，再步往碼頭看河岸夕陽。</div>
+        </div>
+        <div class="tr"><span class="tr-time">19:30–21:00</span>
+          <div class="tr-title">寧夏夜市</div>
+          <div class="tr-note">從大稻埕步行約 12m。必食：圓環邊蚵仔煎 · 劉芋仔 · 牛媽媽。</div>
+          <div class="tip">如果飽可以改至 D5，取消士林夜市。</div>
+        </div>
+        <div class="tr"><span class="tr-time">21:00</span><div class="tr-title">返回酒店休息</div></div>
+      </div>
+
+    </div></div></div>
+  </div><!-- /DAY 4 -->
+
+
+  <!-- ========== DAY 5 ========== -->
+  <div class="day-pocket reveal d1">
+    <div class="ph">
+      <span class="ph-num">DAY 05</span>
+      <span class="ph-title">故宮與淡水古蹟</span>
+      <span class="ph-badge badge-hard">Hard</span>
+      <svg class="ph-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 6L8 11L13 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </div>
+    <div class="pc"><div class="pi"><div class="timeline">
+      <div class="tl-track">
+        <div class="tr"><span class="tr-time">08:00</span><div class="tr-title">出發前往故宮</div><div class="tr-note">Main Sta. 搭 304 重慶（52m）或 MRT 轉巴士（40m）</div></div>
+        <div class="tr"><span class="tr-time">09:00–12:30</span><div class="tr-title">國立故宮博物院 🏺</div></div>
+        <div class="tr"><span class="tr-time">12:50–13:40</span><div class="tr-title">士林區午餐</div></div>
+        <div class="tr"><span class="tr-time">13:50–14:50</span><div class="tr-title">前往紅毛城</div></div>
+        <div class="tr"><span class="tr-time">15:00–17:00</span>
+          <div class="tr-title">淡水古蹟精選</div>
+          <div><span class="tag-alert">⚠ Ends 17:00!!</span></div>
+          <div class="tr-note">紅毛城 · 小白宮</div>
+        </div>
+        <div class="tr"><span class="tr-time">17:30–18:30</span>
+          <div class="tr-title">淡水老街 · 金色水岸</div>
+          <div class="tr-note">由小白宮沿真理街落斜路比較輕鬆。重點：睇夕陽，散步返捷運站。</div>
+        </div>
+        <div class="tr"><span class="tr-time">19:00–21:00</span>
+          <div class="tr-title">士林夜市</div>
+          <span class="tag-status">據聞近年一般</span>
+          <div class="tr-note">交通：捷運淡水站 → 劍潭站（1 號出口）。提醒：係「劍潭站」落車，唔係「士林站」。</div>
+        </div>
+        <div class="tr"><span class="tr-time">21:00</span><div class="tr-title">返回酒店休息</div></div>
+      </div>
+    </div></div></div>
+  </div><!-- /DAY 5 -->
+
+
+  <!-- ========== DAY 6 ========== -->
+  <div class="day-pocket reveal d2">
+    <div class="ph">
+      <span class="ph-num">DAY 06</span>
+      <span class="ph-title">北投溫泉 · 饗食天堂</span>
+      <span class="ph-badge badge-mid">Mid</span>
+      <svg class="ph-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 6L8 11L13 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </div>
+    <div class="pc"><div class="pi"><div class="timeline">
+      <div class="tl-track">
+        <div class="tr"><span class="tr-time">08:20–08:30</span><div class="tr-title">寄存行李</div></div>
+        <div class="tr"><span class="tr-time">08:30–09:00</span><div class="tr-title">早餐</div></div>
+        <div class="tr"><span class="tr-time">09:00–10:00</span><div class="tr-title">開封街出發</div></div>
+        <div class="tr"><span class="tr-time">10:00–10:45</span><div class="tr-title">北投地熱谷 ♨️</div></div>
+        <div class="tr"><span class="tr-time">10:50–11:30</span><div class="tr-title">溫泉博物館</div></div>
+        <div class="tr"><span class="tr-time">11:30–12:00</span><div class="tr-title">前往士林官邸</div></div>
+        <div class="tr"><span class="tr-time">12:00–13:20</span><div class="tr-title">士林官邸參觀</div></div>
+        <div class="tr"><span class="tr-time">13:30–14:20</span><div class="tr-title">前往台北京站</div></div>
+        <div class="tr dot-gold"><span class="tr-time">14:30–16:30</span>
+          <div class="tr-title" style="color:var(--gold);">饗食天堂（台北京站店）</div>
+          <div><span class="tag-alert tag-gold">⚠ Reservation Required!!!</span></div>
+          <div class="tr-note">下午茶 $206（無生蠔）</div>
+        </div>
+        <div class="tr"><span class="tr-time">16:40–17:00</span><div class="tr-title">取行李</div><div class="tr-note">搭板南線（20m）前往板橋</div></div>
+        <div class="tr dot-jade"><span class="tr-time">17:30</span><div class="tr-title">SOFU Hotel Check-in</div><div class="tr-note">休息 2 小時</div></div>
+        <div class="tr"><span class="tr-time">19:30–21:00</span><div class="tr-title">板橋湳雅夜市</div><div class="tr-note">如飽可改去：板橋大遠百 / 遠東百貨中山店 / 鄰近超市最後採購</div></div>
+        <div class="tr"><span class="tr-time">21:00</span><div class="tr-title">新北市政府 32 樓觀景台 🌃</div></div>
+        <div class="tr"><span class="tr-time">21:30</span><div class="tr-title">返回酒店休息</div></div>
+      </div>
+    </div></div></div>
+  </div><!-- /DAY 6 -->
+
+
+  <!-- ========== DAY 7 ========== -->
+  <div class="day-pocket reveal d3">
+    <div class="ph">
+      <span class="ph-num">DAY 07</span>
+      <span class="ph-title">板橋晨間 · 滿載而歸</span>
+      <span class="ph-badge badge-easy">Easy</span>
+      <svg class="ph-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 6L8 11L13 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </div>
+    <div class="pc"><div class="pi"><div class="timeline">
+      <div class="tl-track">
+        <div class="tr"><span class="tr-time">08:30–10:30</span><div class="tr-title">板橋黃石市場早餐 · 慈惠宮 / 林家花園</div></div>
+        <div class="tr"><span class="tr-time">10:40–11:30</span><div class="tr-title">1962 客運往機場 (TPE)</div></div>
+        <div class="tr dot-red"><span class="tr-time">13:40</span><div class="tr-title">UO111 Take off ✈</div></div>
+        <div class="tr dot-jade"><span class="tr-time">15:40</span><div class="tr-title">Landing HKG 🛬</div></div>
+      </div>
+    </div></div></div>
+  </div><!-- /DAY 7 -->
+
+</div><!-- /days-wrap -->
+
+
+<div class="foot">26 台北全家遊 · JULY 2026 · 3 人同行</div>
+
+</div><!-- /wrap -->
+
+<script>
+// ========================================
+// SCROLL PROGRESS BAR
+// ========================================
+const bar = document.getElementById('progress-bar');
+window.addEventListener('scroll', () => {
+  const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+  bar.style.width = Math.min(pct, 100) + '%';
+}, { passive: true });
+
+// ========================================
+// ACCORDION
+// ========================================
+document.querySelectorAll('.ph').forEach(header => {
+  header.addEventListener('click', () => {
+    header.parentElement.classList.toggle('open');
+  });
+});
+
+// ========================================
+// SCROLL REVEAL (Intersection Observer)
+// ========================================
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('vis');
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.06, rootMargin: '0px 0px -20px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+// ========================================
+// TODO DATA DEFAULTS
+// ========================================
+const defaultPrep = [
+  { id: 1, text: "抽福氣（暫時已結束）",         done: true  },
+  { id: 2, text: "自助餐預約",                    done: false },
+  { id: 3, text: "彩印入台證",                    done: false },
+  { id: 4, text: "網上提前登機證明",              done: false },
+  { id: 5, text: "護照 & 銀包",                   done: false },
+  { id: 6, text: "充電寶（ZMI · Mi · Cuktech×2）",done: false },
+  { id: 7, text: "轉換插頭 ×2",                   done: false },
+  { id: 8, text: "充電插頭（Apple & 90W Mi）",    done: false }
+];
+const defaultEasycard = [
+  { id: 1, text: "酷洛米開運 SuperCard 悠遊卡",      done: false },
+  { id: 2, text: "三麗鷗 2026 馬上有福 SuperCard",   done: false },
+  { id: 3, text: "三麗鷗彩繪玻璃悠遊卡—大耳狗",    done: false },
+  { id: 4, text: "HopeGoo 悠遊卡 $24",              done: false }
+];
+const defaultFood = [
+  { id: 1, text: "滷肉飯",        done: false },
+  { id: 2, text: "牛肉麵",        done: false },
+  { id: 3, text: "炸雞扒 & 鹽酥雞", done: false },
+  { id: 4, text: "蚵仔煎",        done: false },
+  { id: 5, text: "胡椒餅",        done: false },
+  { id: 6, text: "蛋餅",          done: false },
+  { id: 7, text: "三杯雞",        done: false },
+  { id: 8, text: "珍珠奶茶",      done: false }
+];
+
+let prepData     = JSON.parse(localStorage.getItem('taipeiPrep'))     || defaultPrep;
+let easycardData = JSON.parse(localStorage.getItem('taipeiEasycard')) || defaultEasycard;
+let foodData     = JSON.parse(localStorage.getItem('taipeiFood'))     || defaultFood;
+
+function getArr(key) {
+  if (key === 'taipeiPrep')     return prepData;
+  if (key === 'taipeiEasycard') return easycardData;
+  return foodData;
+}
+function save(key) {
+  localStorage.setItem(key, JSON.stringify(getArr(key)));
+}
+
+function render(listId, arr, key) {
+  const ul = document.getElementById(listId);
+  ul.innerHTML = '';
+  arr.forEach(item => {
+    const li = document.createElement('li');
+    li.className = 'todo-item' + (item.done ? ' done' : '');
+    li.innerHTML = `
+      <input type="checkbox" class="todo-cb" ${item.done ? 'checked' : ''}
+             onchange="toggle('${listId}',${item.id},'${key}')">
+      <span onclick="toggle('${listId}',${item.id},'${key}')">${item.text}</span>
+      <button class="del-btn" onclick="del('${listId}',${item.id},'${key}')">×</button>
+    `;
+    ul.appendChild(li);
+  });
+}
+
+function add(listId, inputId, arr, key) {
+  const el = document.getElementById(inputId);
+  const t  = el.value.trim();
+  if (!t) return;
+  arr.push({ id: Date.now(), text: t, done: false });
+  el.value = '';
+  save(key);
+  render(listId, arr, key);
+}
+
+function toggle(listId, id, key) {
+  const arr = getArr(key);
+  const i   = arr.findIndex(x => x.id === id);
+  if (i > -1) { arr[i].done = !arr[i].done; save(key); render(listId, arr, key); }
+}
+
+function del(listId, id, key) {
+  if (key === 'taipeiPrep')     prepData     = prepData.filter(x => x.id !== id);
+  if (key === 'taipeiEasycard') easycardData = easycardData.filter(x => x.id !== id);
+  if (key === 'taipeiFood')     foodData     = foodData.filter(x => x.id !== id);
+  save(key);
+  render(listId, getArr(key), key);
+}
+
+// Enter key support
+[['prepInput','prepList','taipeiPrep'],
+ ['easycardInput','easycardList','taipeiEasycard'],
+ ['foodInput','foodList','taipeiFood']].forEach(([inp, lst, key]) => {
+  document.getElementById(inp).addEventListener('keypress', e => {
+    if (e.key === 'Enter') add(lst, inp, getArr(key), key);
+  });
+});
+
+// Initial render
+render('prepList',     prepData,     'taipeiPrep');
+render('easycardList', easycardData, 'taipeiEasycard');
+render('foodList',     foodData,     'taipeiFood');
+</script>
+</body>
+</html>
